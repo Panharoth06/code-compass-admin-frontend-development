@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, ReactNode, ChangeEvent, MouseEvent } from "react"
 import {
   Search,
   MoreHorizontal,
@@ -17,44 +17,128 @@ import {
   CheckCircle,
   XCircle,
   Filter,
-  Download,
   AlertTriangle,
   Calendar,
   TrendingUp,
 } from "lucide-react"
 
+// Type definitions
+interface CardProps {
+  children: ReactNode;
+  className?: string;
+}
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: ReactNode;
+  variant?: "default" | "outline" | "ghost" | "destructive" | "success";
+  size?: "default" | "sm" | "lg";
+  className?: string;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+  disabled?: boolean;
+}
+
+interface BadgeProps {
+  children: ReactNode;
+  variant?: "default" | "destructive" | "secondary" | "outline" | "warning";
+  className?: string;
+}
+
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  className?: string;
+  placeholder?: string;
+  value?: string;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+}
+
+interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  className?: string;
+  rows?: number;
+  placeholder?: string;
+  value?: string;
+  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void;
+}
+
+interface TableProps {
+  children: ReactNode;
+  className?: string;
+}
+
+interface TableCellProps {
+  children: ReactNode;
+  className?: string;
+}
+
+interface CheckboxProps {
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  className?: string;
+}
+
+interface SelectProps {
+  children: ReactNode;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  className?: string;
+}
+
+interface DropdownMenuTriggerProps {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}
+
+interface DropdownMenuContentProps {
+  children: ReactNode;
+  isOpen?: boolean;
+  onClose?: () => void;
+  align?: "left" | "right";
+}
+
+interface DropdownMenuItemProps {
+  children: ReactNode;
+  onClick?: () => void;
+  variant?: "default" | "destructive" | "success";
+  icon?: ReactNode;
+}
+
+interface DialogProps {
+  children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
 // Enhanced Custom Components
-const Card = ({ children, className = "" }) => (
+const Card = ({ children, className = "" }: CardProps) => (
   <div className={`bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 ${className}`}>
     {children}
   </div>
 )
 
-const CardHeader = ({ children, className = "" }) => (
+const CardHeader = ({ children, className = "" }: CardProps) => (
   <div className={`px-6 py-4 ${className}`}>
     {children}
   </div>
 )
 
-const CardContent = ({ children, className = "" }) => (
+const CardContent = ({ children, className = "" }: CardProps) => (
   <div className={`px-6 pb-6 ${className}`}>
     {children}
   </div>
 )
 
-const CardTitle = ({ children, className = "" }) => (
+const CardTitle = ({ children, className = "" }: CardProps) => (
   <h3 className={`text-lg font-semibold text-gray-900 ${className}`}>
     {children}
   </h3>
 )
 
-const CardDescription = ({ children, className = "" }) => (
+const CardDescription = ({ children, className = "" }: CardProps) => (
   <p className={`text-sm text-gray-500 mt-1 ${className}`}>
     {children}
   </p>
 )
 
-const Badge = ({ children, variant = "default", className = "" }) => {
+const Badge = ({ children, variant = "default", className = "" }: BadgeProps) => {
   const variants = {
     default: "bg-emerald-100 text-emerald-800 border-emerald-200",
     destructive: "bg-red-100 text-red-800 border-red-200",
@@ -70,7 +154,7 @@ const Badge = ({ children, variant = "default", className = "" }) => {
   )
 }
 
-const Button = ({ children, variant = "default", size = "default", className = "", onClick, disabled, ...props }) => {
+const Button = ({ children, variant = "default", size = "default", className = "", onClick, disabled, ...props }: ButtonProps) => {
   const variants = {
     default: "bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-sm",
     outline: "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400",
@@ -97,14 +181,14 @@ const Button = ({ children, variant = "default", size = "default", className = "
   )
 }
 
-const Input = ({ className = "", ...props }) => (
+const Input = ({ className = "", ...props }: InputProps) => (
   <input
     className={`flex h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 transition-colors ${className}`}
     {...props}
   />
 )
 
-const Textarea = ({ className = "", rows = 3, ...props }) => (
+const Textarea = ({ className = "", rows = 3, ...props }: TextareaProps) => (
   <textarea
     className={`flex w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 transition-colors ${className}`}
     rows={rows}
@@ -112,7 +196,7 @@ const Textarea = ({ className = "", rows = 3, ...props }) => (
   />
 )
 
-const Table = ({ children, className = "" }) => (
+const Table = ({ children, className = "" }: TableProps) => (
   <div className="overflow-hidden rounded-lg border border-gray-200">
     <div className="overflow-x-auto">
       <table className={`w-full table-auto ${className}`}>
@@ -122,37 +206,37 @@ const Table = ({ children, className = "" }) => (
   </div>
 )
 
-const TableHeader = ({ children }) => (
+const TableHeader = ({ children }: { children: ReactNode }) => (
   <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
     {children}
   </thead>
 )
 
-const TableBody = ({ children }) => (
+const TableBody = ({ children }: { children: ReactNode }) => (
   <tbody className="divide-y divide-gray-200 bg-white">
     {children}
   </tbody>
 )
 
-const TableRow = ({ children, className = "" }) => (
+const TableRow = ({ children, className = "" }: CardProps) => (
   <tr className={`hover:bg-gray-50 transition-colors ${className}`}>
     {children}
   </tr>
 )
 
-const TableHead = ({ children, className = "" }) => (
+const TableHead = ({ children, className = "" }: CardProps) => (
   <th className={`px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider ${className}`}>
     {children}
   </th>
 )
 
-const TableCell = ({ children, className = "" }) => (
+const TableCell = ({ children, className = "" }: TableCellProps) => (
   <td className={`px-6 py-4 whitespace-nowrap text-sm ${className}`}>
     {children}
   </td>
 )
 
-const Checkbox = ({ checked, onCheckedChange, className = "" }) => (
+const Checkbox = ({ checked, onCheckedChange, className = "" }: CheckboxProps) => (
   <input
     type="checkbox"
     checked={checked}
@@ -161,7 +245,7 @@ const Checkbox = ({ checked, onCheckedChange, className = "" }) => (
   />
 )
 
-const Select = ({ children, value, onValueChange, className = "" }) => {
+const Select = ({ children, value, onValueChange, className = "" }: SelectProps) => {
   return (
     <select
       value={value}
@@ -173,13 +257,13 @@ const Select = ({ children, value, onValueChange, className = "" }) => {
   )
 }
 
-const DropdownMenu = ({ children, isOpen, onOpenChange }) => (
+const DropdownMenu = ({ children }: { children: ReactNode }) => (
   <div className="relative inline-block text-left">
     {children}
   </div>
 )
 
-const DropdownMenuTrigger = ({ children, onClick, className = "" }) => (
+const DropdownMenuTrigger = ({ children, onClick, className = "" }: DropdownMenuTriggerProps) => (
   <button
     onClick={onClick}
     className={`inline-flex items-center justify-center rounded-lg p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors ${className}`}
@@ -188,7 +272,7 @@ const DropdownMenuTrigger = ({ children, onClick, className = "" }) => (
   </button>
 )
 
-const DropdownMenuContent = ({ children, isOpen, onClose, align = "right" }) => {
+const DropdownMenuContent = ({ children, isOpen, onClose, align = "right" }: DropdownMenuContentProps) => {
   if (!isOpen) return null
   
   const alignClasses = align === "left" ? "left-0" : "right-0"
@@ -205,7 +289,7 @@ const DropdownMenuContent = ({ children, isOpen, onClose, align = "right" }) => 
   )
 }
 
-const DropdownMenuItem = ({ children, onClick, variant = "default", icon }) => {
+const DropdownMenuItem = ({ children, onClick, variant = "default", icon }: DropdownMenuItemProps) => {
   const variants = {
     default: "text-gray-700 hover:bg-gray-50",
     destructive: "text-red-600 hover:bg-red-50",
@@ -223,12 +307,12 @@ const DropdownMenuItem = ({ children, onClick, variant = "default", icon }) => {
   )
 }
 
-const Dialog = ({ children, open, onOpenChange }) => {
+const Dialog = ({ children, open, onOpenChange }: DialogProps) => {
   if (!open) return null
   
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
+      <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm" onClick={() => onOpenChange?.(false)} />
       <div className="relative bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-200">
         {children}
       </div>
@@ -236,38 +320,63 @@ const Dialog = ({ children, open, onOpenChange }) => {
   )
 }
 
-const DialogContent = ({ children, className = "" }) => (
+const DialogContent = ({ children, className = "" }: CardProps) => (
   <div className={`p-6 ${className}`}>
     {children}
   </div>
 )
 
-const DialogHeader = ({ children }) => (
+const DialogHeader = ({ children }: { children: ReactNode }) => (
   <div className="mb-6 pb-4 border-b border-gray-200">
     {children}
   </div>
 )
 
-const DialogTitle = ({ children, className = "" }) => (
+const DialogTitle = ({ children, className = "" }: CardProps) => (
   <h2 className={`text-xl font-semibold text-gray-900 ${className}`}>
     {children}
   </h2>
 )
 
-const DialogDescription = ({ children }) => (
-  <p className="text-sm text-gray-500 mt-2">
+const DialogDescription = ({ children, className = "" }: CardProps) => (
+  <p className={`text-sm text-gray-500 mt-2 ${className}`}>
     {children}
   </p>
 )
 
-const DialogFooter = ({ children, className = "" }) => (
+const DialogFooter = ({ children, className = "" }: CardProps) => (
   <div className={`flex justify-end space-x-3 mt-8 pt-4 border-t border-gray-200 ${className}`}>
     {children}
   </div>
 )
 
+// Type definitions for data
+interface Report {
+  id: string;
+  reporter: string;
+  reportedEntity: string;
+  entityType: string;
+  reason: string;
+  reportCount: number;
+  status: string;
+  dateSubmitted: string;
+  description: string;
+  priority: string;
+}
+
+interface CreatorRequest {
+  id: string;
+  creator: string;
+  type: string;
+  title: string;
+  status: string;
+  date: string;
+  description: string;
+  difficulty: string;
+}
+
 // Mock data (keeping the same as original)
-const mockReports = [
+const mockReports: Report[] = [
   {
     id: "R001",
     reporter: "user123",
@@ -330,7 +439,7 @@ const mockReports = [
   },
 ]
 
-const mockCreatorRequests = [
+const mockCreatorRequests: CreatorRequest[] = [
   {
     id: "CR001",
     creator: "alex_dev",
@@ -394,22 +503,22 @@ const mockCreatorRequests = [
 ]
 
 export default function ReportsAndModeration() {
-  const [reports, setReports] = useState(mockReports)
-  const [creatorRequests, setCreatorRequests] = useState(mockCreatorRequests)
-  const [selectedReports, setSelectedReports] = useState([])
-  const [selectedRequests, setSelectedRequests] = useState([])
+  const [reports, setReports] = useState<Report[]>(mockReports)
+  const [creatorRequests, setCreatorRequests] = useState<CreatorRequest[]>(mockCreatorRequests)
+  const [selectedReports, setSelectedReports] = useState<string[]>([])
+  const [selectedRequests, setSelectedRequests] = useState<string[]>([])
   const [reportSearchTerm, setReportSearchTerm] = useState("")
   const [requestSearchTerm, setRequestSearchTerm] = useState("")
   const [reportStatusFilter, setReportStatusFilter] = useState("all")
   const [reportTypeFilter, setReportTypeFilter] = useState("all")
   const [requestStatusFilter, setRequestStatusFilter] = useState("all")
   const [requestTypeFilter, setRequestTypeFilter] = useState("all")
-  const [selectedItem, setSelectedItem] = useState(null)
+  const [selectedItem, setSelectedItem] = useState<Report | CreatorRequest | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [dialogType, setDialogType] = useState("report")
+  const [dialogType, setDialogType] = useState<"report" | "request">("report")
   const [responseMessage, setResponseMessage] = useState("")
-  const [activeTab, setActiveTab] = useState("reports")
-  const [openDropdown, setOpenDropdown] = useState(null)
+  const [activeTab, setActiveTab] = useState<"reports" | "requests">("reports")
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
   // Filter reports
   const filteredReports = reports.filter((report) => {
@@ -437,7 +546,7 @@ export default function ReportsAndModeration() {
     return matchesSearch && matchesStatus && matchesType
   })
 
-  const handleSelectAllReports = (checked) => {
+  const handleSelectAllReports = (checked: boolean) => {
     if (checked) {
       setSelectedReports(filteredReports.map((report) => report.id))
     } else {
@@ -445,7 +554,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const handleSelectAllRequests = (checked) => {
+  const handleSelectAllRequests = (checked: boolean) => {
     if (checked) {
       setSelectedRequests(filteredRequests.map((request) => request.id))
     } else {
@@ -453,7 +562,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const handleSelectReport = (reportId, checked) => {
+  const handleSelectReport = (reportId: string, checked: boolean) => {
     if (checked) {
       setSelectedReports([...selectedReports, reportId])
     } else {
@@ -461,7 +570,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const handleSelectRequest = (requestId, checked) => {
+  const handleSelectRequest = (requestId: string, checked: boolean) => {
     if (checked) {
       setSelectedRequests([...selectedRequests, requestId])
     } else {
@@ -469,7 +578,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const handleViewItem = (item, type) => {
+  const handleViewItem = (item: Report | CreatorRequest, type: "report" | "request") => {
     setSelectedItem(item)
     setDialogType(type)
     setIsDialogOpen(true)
@@ -477,7 +586,7 @@ export default function ReportsAndModeration() {
     setOpenDropdown(null)
   }
 
-  const handleItemAction = (item, action, type) => {
+  const handleItemAction = (item: Report | CreatorRequest, action: string, type: "report" | "request") => {
     console.log(`${action} ${type}:`, item.id)
     if (type === "report") {
       setReports(reports.map(r => 
@@ -495,7 +604,7 @@ export default function ReportsAndModeration() {
     setOpenDropdown(null)
   }
 
-  const handleRespond = (action) => {
+  const handleRespond = (action: string) => {
     if (selectedItem) {
       handleItemAction(selectedItem, action, dialogType)
       setIsDialogOpen(false)
@@ -504,7 +613,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const getStatusBadgeVariant = (status) => {
+  const getStatusBadgeVariant = (status: string): "default" | "destructive" | "secondary" | "outline" => {
     switch (status) {
       case "Approved":
       case "Resolved":
@@ -520,7 +629,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const getPriorityBadgeVariant = (priority) => {
+  const getPriorityBadgeVariant = (priority: string): "default" | "destructive" | "warning" | "secondary" | "outline" => {
     switch (priority) {
       case "Critical":
         return "destructive"
@@ -535,7 +644,7 @@ export default function ReportsAndModeration() {
     }
   }
 
-  const getEntityTypeIcon = (entityType) => {
+  const getEntityTypeIcon = (entityType: string): ReactNode => {
     switch (entityType) {
       case "Problem":
         return <FileText className="h-4 w-4" />
@@ -1151,7 +1260,7 @@ export default function ReportsAndModeration() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-                {selectedItem && getEntityTypeIcon(dialogType === "report" ? selectedItem.entityType : selectedItem.type)}
+                {selectedItem && getEntityTypeIcon(dialogType === "report" ? (selectedItem as Report).entityType : (selectedItem as CreatorRequest).type)}
               </div>
               <div>
                 <div className="text-xl font-bold">
@@ -1166,11 +1275,11 @@ export default function ReportsAndModeration() {
               <div className="flex items-center space-x-4 text-sm">
                 <span className="flex items-center">
                   <User className="w-4 h-4 mr-1" />
-                  {dialogType === "report" ? selectedItem?.reporter : selectedItem?.creator}
+                  {dialogType === "report" ? (selectedItem as Report)?.reporter : (selectedItem as CreatorRequest)?.creator}
                 </span>
                 <span className="flex items-center">
                   <Calendar className="w-4 h-4 mr-1" />
-                  {dialogType === "report" ? selectedItem?.dateSubmitted : selectedItem?.date}
+                  {dialogType === "report" ? (selectedItem as Report)?.dateSubmitted : (selectedItem as CreatorRequest)?.date}
                 </span>
               </div>
               {selectedItem && (
@@ -1189,7 +1298,7 @@ export default function ReportsAndModeration() {
                   {dialogType === "report" ? "Reported Entity" : "Title"}
                 </h4>
                 <p className="text-gray-700">
-                  {dialogType === "report" ? selectedItem.reportedEntity : selectedItem.title}
+                  {dialogType === "report" ? (selectedItem as Report).reportedEntity : (selectedItem as CreatorRequest).title}
                 </p>
               </div>
 
@@ -1199,14 +1308,14 @@ export default function ReportsAndModeration() {
                   {dialogType === "report" ? "Reason" : "Description"}
                 </h4>
                 <p className="text-blue-800">
-                  {dialogType === "report" ? selectedItem.reason : selectedItem.description}
+                  {dialogType === "report" ? (selectedItem as Report).reason : (selectedItem as CreatorRequest).description}
                 </p>
               </div>
 
-              {dialogType === "report" && selectedItem.description && (
+              {dialogType === "report" && (selectedItem as Report).description && (
                 <div className="bg-amber-50 rounded-lg p-4">
                   <h4 className="font-semibold text-amber-900 mb-2">Additional Details</h4>
-                  <p className="text-amber-800">{selectedItem.description}</p>
+                  <p className="text-amber-800">{(selectedItem as Report).description}</p>
                 </div>
               )}
 
@@ -1214,12 +1323,12 @@ export default function ReportsAndModeration() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-red-50 rounded-lg p-4">
                     <h4 className="font-semibold text-red-900 mb-1">Report Count</h4>
-                    <p className="text-2xl font-bold text-red-700">{selectedItem.reportCount}</p>
+                    <p className="text-2xl font-bold text-red-700">{(selectedItem as Report).reportCount}</p>
                   </div>
                   <div className="bg-purple-50 rounded-lg p-4">
                     <h4 className="font-semibold text-purple-900 mb-1">Priority</h4>
-                    <Badge variant={getPriorityBadgeVariant(selectedItem.priority)} className="text-sm">
-                      {selectedItem.priority}
+                    <Badge variant={getPriorityBadgeVariant((selectedItem as Report).priority)} className="text-sm">
+                      {(selectedItem as Report).priority}
                     </Badge>
                   </div>
                 </div>

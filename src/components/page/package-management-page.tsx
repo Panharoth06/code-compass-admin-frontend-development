@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 interface PackageItem {
   id: string
@@ -334,7 +334,7 @@ function PackageDialog({
 }) {
   const [formPackage, setFormPackage] = useState<PackageItem | null>(packageItem)
 
-  useState(() => {
+  useEffect(() => {
     setFormPackage(packageItem)
   }, [packageItem])
 
@@ -468,7 +468,7 @@ function ManageProblemsDialog({
 }) {
   const [problems, setProblems] = useState<string[]>(packageItem?.problems || [])
 
-  useState(() => {
+  useEffect(() => {
     setProblems(packageItem?.problems || [])
   }, [packageItem])
 

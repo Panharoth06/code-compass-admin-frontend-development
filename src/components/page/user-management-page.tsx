@@ -247,7 +247,7 @@ function UserDialog({
   onSave: (user: User) => void;
   mode: "add" | "edit";
 }) {
-  const [formUser, setFormUser] = useState<User | null>(user)
+  const [formUser, setFormUser] = useState<User | null>(null)
 
   useEffect(() => {
     if (mode === "add" && open) {
@@ -317,7 +317,7 @@ function UserDialog({
             <label className="block text-sm font-medium text-gray-700 mb-2">Role</label>
             <select
               value={formUser?.role || ""}
-              onChange={(e) => setFormUser(formUser ? { ...formUser, role: e.target.value as any } : null)}
+              onChange={(e) => setFormUser(formUser ? { ...formUser, role: e.target.value as User['role'] } : null)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="User">User</option>
@@ -330,7 +330,7 @@ function UserDialog({
             <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
             <select
               value={formUser?.status || ""}
-              onChange={(e) => setFormUser(formUser ? { ...formUser, status: e.target.value as any } : null)}
+              onChange={(e) => setFormUser(formUser ? { ...formUser, status: e.target.value as User['status'] } : null)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="Active">Active</option>

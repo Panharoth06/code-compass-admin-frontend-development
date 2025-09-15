@@ -15,10 +15,78 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts"
-import { Users, UserCheck, FileText, AlertTriangle, Activity, Shield, TrendingUp, Zap, Eye, Filter } from "lucide-react"
+import { Users, UserCheck, FileText, AlertTriangle, TrendingUp, Zap, Eye, Filter } from "lucide-react"
+
+// Type definitions
+interface CardProps {
+  children: React.ReactNode
+  className?: string
+  glow?: boolean
+}
+
+interface CardHeaderProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface CardContentProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface CardTitleProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface CardDescriptionProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface BadgeProps {
+  children: React.ReactNode
+  variant?: "default" | "destructive" | "secondary" | "outline"
+  className?: string
+  pulse?: boolean
+}
+
+interface ButtonProps {
+  children: React.ReactNode
+  variant?: "default" | "outline"
+  size?: "default" | "sm"
+  className?: string
+  onClick?: () => void
+  [key: string]: unknown
+}
+
+interface TableProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface TableRowProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface TableHeadProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface TableCellProps {
+  children: React.ReactNode
+  className?: string
+}
+
+interface AnimatedNumberProps {
+  value: number
+  duration?: number
+}
 
 // Modern Custom Components with Glassmorphism
-const Card = ({ children, className = "", glow = false }) => (
+const Card: React.FC<CardProps> = ({ children, className = "", glow = false }) => (
   <div className={`
     relative bg-white/70 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl 
     hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] hover:bg-white/80
@@ -30,31 +98,31 @@ const Card = ({ children, className = "", glow = false }) => (
   </div>
 )
 
-const CardHeader = ({ children, className = "" }) => (
+const CardHeader: React.FC<CardHeaderProps> = ({ children, className = "" }) => (
   <div className={`p-8 pb-4 ${className}`}>
     {children}
   </div>
 )
 
-const CardContent = ({ children, className = "" }) => (
+const CardContent: React.FC<CardContentProps> = ({ children, className = "" }) => (
   <div className={`p-8 pt-0 ${className}`}>
     {children}
   </div>
 )
 
-const CardTitle = ({ children, className = "" }) => (
+const CardTitle: React.FC<CardTitleProps> = ({ children, className = "" }) => (
   <h3 className={`text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent ${className}`}>
     {children}
   </h3>
 )
 
-const CardDescription = ({ children, className = "" }) => (
+const CardDescription: React.FC<CardDescriptionProps> = ({ children, className = "" }) => (
   <p className={`text-gray-600 mt-2 font-medium ${className}`}>
     {children}
   </p>
 )
 
-const Badge = ({ children, variant = "default", className = "", pulse = false }) => {
+const Badge: React.FC<BadgeProps> = ({ children, variant = "default", className = "", pulse = false }) => {
   const variants = {
     default: "bg-gradient-to-r from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/25",
     destructive: "bg-gradient-to-r from-red-400 to-red-600 text-white shadow-lg shadow-red-500/25",
@@ -72,7 +140,7 @@ const Badge = ({ children, variant = "default", className = "", pulse = false })
   )
 }
 
-const Button = ({ children, variant = "default", size = "default", className = "", onClick, ...props }) => {
+const Button: React.FC<ButtonProps> = ({ children, variant = "default", size = "default", className = "", onClick, ...props }) => {
   const variants = {
     default: "bg-gradient-to-r from-blue-600 to-indigo-700 text-white hover:from-blue-700 hover:to-indigo-800 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40",
     outline: "bg-white/80 backdrop-blur-sm border border-gray-200/50 text-gray-700 hover:bg-white hover:shadow-lg",
@@ -99,7 +167,7 @@ const Button = ({ children, variant = "default", size = "default", className = "
   )
 }
 
-const Table = ({ children, className = "" }) => (
+const Table: React.FC<TableProps> = ({ children, className = "" }) => (
   <div className="overflow-x-auto rounded-xl bg-white/50 backdrop-blur-sm">
     <table className={`w-full table-auto ${className}`}>
       {children}
@@ -107,43 +175,43 @@ const Table = ({ children, className = "" }) => (
   </div>
 )
 
-const TableHeader = ({ children }) => (
+const TableHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <thead className="bg-gradient-to-r from-gray-50/80 to-gray-100/80 backdrop-blur-sm">
     {children}
   </thead>
 )
 
-const TableBody = ({ children }) => (
+const TableBody: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <tbody className="divide-y divide-gray-200/50">
     {children}
   </tbody>
 )
 
-const TableRow = ({ children, className = "" }) => (
+const TableRow: React.FC<TableRowProps> = ({ children, className = "" }) => (
   <tr className={`hover:bg-white/60 transition-colors duration-200 ${className}`}>
     {children}
   </tr>
 )
 
-const TableHead = ({ children, className = "" }) => (
+const TableHead: React.FC<TableHeadProps> = ({ children, className = "" }) => (
   <th className={`px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider ${className}`}>
     {children}
   </th>
 )
 
-const TableCell = ({ children, className = "" }) => (
+const TableCell: React.FC<TableCellProps> = ({ children, className = "" }) => (
   <td className={`px-6 py-4 whitespace-nowrap text-sm ${className}`}>
     {children}
   </td>
 )
 
 // Animated number counter
-const AnimatedNumber = ({ value, duration = 2000 }) => {
+const AnimatedNumber: React.FC<AnimatedNumberProps> = ({ value, duration = 2000 }) => {
   const [displayValue, setDisplayValue] = React.useState(0)
   
   React.useEffect(() => {
-    let startTime = null
-    const animate = (currentTime) => {
+    let startTime: number | null = null
+    const animate = (currentTime: number) => {
       if (!startTime) startTime = currentTime
       const progress = (currentTime - startTime) / duration
       
@@ -157,7 +225,7 @@ const AnimatedNumber = ({ value, duration = 2000 }) => {
     requestAnimationFrame(animate)
   }, [value, duration])
   
-  return displayValue.toLocaleString()
+  return <>{displayValue.toLocaleString()}</>
 }
 
 // Mock data (keeping your original data)
@@ -276,7 +344,6 @@ export default function DashboardOverview() {
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
             </div>
           </div>
-         
         </div>
 
         {/* Modern KPI Cards */}
@@ -376,6 +443,12 @@ export default function DashboardOverview() {
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={userGrowthData}>
+                  <defs>
+                    <linearGradient id="userGradient" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#3b82f6" />
+                      <stop offset="100%" stopColor="#8b5cf6" />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} />
@@ -397,12 +470,6 @@ export default function DashboardOverview() {
                     activeDot={{ r: 8, stroke: "#3b82f6", strokeWidth: 3, fill: "white" }}
                     animationDuration={2000}
                   />
-                  <defs>
-                    <linearGradient id="userGradient" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#3b82f6" />
-                      <stop offset="100%" stopColor="#8b5cf6" />
-                    </linearGradient>
-                  </defs>
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
@@ -416,6 +483,12 @@ export default function DashboardOverview() {
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={problemsCreatedData}>
+                  <defs>
+                    <linearGradient id="problemGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#10b981" />
+                      <stop offset="100%" stopColor="#059669" />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} />
@@ -435,12 +508,6 @@ export default function DashboardOverview() {
                     animationDuration={1500}
                     animationBegin={200}
                   />
-                  <defs>
-                    <linearGradient id="problemGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#059669" />
-                    </linearGradient>
-                  </defs>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -474,7 +541,7 @@ export default function DashboardOverview() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value) => [`${value}%`, "Percentage"]}
+                    formatter={(value: number) => [`${value}%`, "Percentage"]}
                     contentStyle={{
                       backgroundColor: "rgba(255, 255, 255, 0.95)",
                       backdropFilter: "blur(10px)",
@@ -529,7 +596,7 @@ export default function DashboardOverview() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value) => [`${value}%`, "Percentage"]}
+                    formatter={(value: number) => [`${value}%`, "Percentage"]}
                     contentStyle={{
                       backgroundColor: "rgba(255, 255, 255, 0.95)",
                       backdropFilter: "blur(10px)",
@@ -718,9 +785,6 @@ export default function DashboardOverview() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Modern Action Cards */}
-       
 
         {/* Modern Footer Stats */}
         <Card className="bg-gradient-to-r from-gray-900 to-gray-800 text-white border-0">

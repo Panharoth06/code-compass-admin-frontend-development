@@ -82,7 +82,7 @@ const mockBadges: BadgeItem[] = [
 ]
 
 // --- Map icon name to Lucide component ---
-const iconMap: Record<string, React.FC<any>> = { Award, Trophy, Crown, Star, Target }
+const iconMap: Record<string, React.ComponentType<{ className?: string; color?: string }>> = { Award, Trophy, Crown, Star, Target }
 
 // --- Status styling ---
 const getStatusStyle = (status: string) => {
@@ -304,7 +304,7 @@ const BadgeDialog = ({
   const isView = mode === "view"
   const IconComp = iconMap[formData.icon] || Award
 
-  const handleChange = (key: keyof BadgeItem, value: any) => {
+  const handleChange = (key: keyof BadgeItem, value: string) => {
     setFormData({ ...formData, [key]: value })
   }
 
@@ -442,7 +442,7 @@ const BadgeDialog = ({
                   <label className="block text-sm font-bold text-gray-700 mb-2">Status</label>
                   <select
                     value={formData.status}
-                    onChange={(e) => handleChange("status", e.target.value)}
+                    onChange={(e) => handleChange("status", e.target.value as BadgeItem["status"])}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                   >
                     <option value="Pending">Pending</option>
@@ -456,7 +456,7 @@ const BadgeDialog = ({
                 <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
                 <select
                   value={formData.category}
-                  onChange={(e) => handleChange("category", e.target.value)}
+                  onChange={(e) => handleChange("category", e.target.value as BadgeItem["category"])}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 >
                   <option value="Achievement">Achievement</option>

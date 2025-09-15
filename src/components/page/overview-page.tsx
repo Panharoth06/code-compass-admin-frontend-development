@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 
 const recentUsers = [
   { user: "alex_thunder", email: "alex.thunder@gmail.com", role: "Creator" as const, status: "Active" as const },

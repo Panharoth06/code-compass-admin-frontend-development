@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Plus, MoreHorizontal, Eye, Edit, Trash2, Check, X, Code, Calendar, User, Tag } from "lucide-react"
+import { Plus, MoreHorizontal, Eye, Edit, Trash2, Check, X, Code, Calendar, User } from "lucide-react"
 
 interface Problem {
   id: string
@@ -391,7 +391,7 @@ function ProblemDialog({
               ) : (
                 <select
                   value={formProblem?.difficulty || "Easy"}
-                  onChange={(e) => setFormProblem(formProblem ? { ...formProblem, difficulty: e.target.value as any } : null)}
+                  onChange={(e) => setFormProblem(formProblem ? { ...formProblem, difficulty: e.target.value as Problem["difficulty"] } : null)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="Easy">Easy</option>
@@ -454,7 +454,7 @@ function ProblemDialog({
                 ) : (
                   <select
                     value={formProblem?.status || "Pending"}
-                    onChange={(e) => setFormProblem(formProblem ? { ...formProblem, status: e.target.value as any } : null)}
+                    onChange={(e) => setFormProblem(formProblem ? { ...formProblem, status: e.target.value as Problem["status"] } : null)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="Pending">Pending</option>
