@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AdminSidebar } from "../components/admin-sidebar"
+import { AdminSidebar } from "@/components/sidebar/admin-sidebar"
 import { DashboardHeader } from "../components/dashboard-header"
 import DashboardOverview from "../components/page/dashboard-overview"
 import UserManagementPage from "../components/page/user-management-page"
