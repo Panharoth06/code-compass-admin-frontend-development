@@ -1377,7 +1377,7 @@ export default function DashboardOverview() {
             </CardContent>
           </Card>
 
-          <Card className="group">
+          {/* <Card className="group">
             <CardHeader>
               <CardTitle>Problems Difficulty Distribution</CardTitle>
               <CardDescription>Breakdown by difficulty level</CardDescription>
@@ -1430,9 +1430,9 @@ export default function DashboardOverview() {
                 ))}
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
 
-          <Card className="group">
+          {/* <Card className="group">
             <CardHeader>
               <CardTitle>User Status</CardTitle>
               <CardDescription>Active vs suspended users</CardDescription>
@@ -1485,202 +1485,12 @@ export default function DashboardOverview() {
                 ))}
               </div>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
 
-        {/* Modern Data Tables Section */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Recent Users</CardTitle>
-                <CardDescription>Latest user registrations</CardDescription>
-              </div>
-              <Button variant="outline" size="sm">
-                <Filter className="w-4 h-4 mr-2" />
-                Filter
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentUsers.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell>
-                        <div className="flex items-center space-x-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg">
-                            {user.username.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="font-semibold text-gray-900">{user.username}</div>
-                            <div className="text-xs text-gray-500">{user.email}</div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={user.role === "Creator" ? "default" : "secondary"}>
-                          {user.role}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            user.status === "Active" 
-                              ? "default" 
-                              : user.status === "Pending" 
-                              ? "secondary" 
-                              : "destructive"
-                          }
-                          pulse={user.status === "Pending"}
-                        >
-                          {user.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+       
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Creator Requests</CardTitle>
-                <CardDescription>Recent creator submissions</CardDescription>
-              </div>
-              <Badge variant="secondary" className="text-xs">
-                {creatorRequests.filter(r => r.status === "Pending").length} Pending
-              </Badge>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Creator</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {creatorRequests.map((request) => (
-                    <TableRow key={request.id}>
-                      <TableCell className="font-semibold text-gray-900">{request.creator}</TableCell>
-                      <TableCell className="text-sm text-gray-600">{request.type}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            request.status === "Approved"
-                              ? "default"
-                              : request.status === "Pending"
-                              ? "secondary"
-                              : "outline"
-                          }
-                          pulse={request.status === "Pending"}
-                        >
-                          {request.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Most Reported Problems</CardTitle>
-                <CardDescription>Problems requiring attention</CardDescription>
-              </div>
-              <Badge variant="destructive" className="text-xs">
-                {reportedProblems.filter(p => p.status === "Urgent").length} Urgent
-              </Badge>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Problem</TableHead>
-                    <TableHead>Reports</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {reportedProblems.map((problem) => (
-                    <TableRow key={problem.id}>
-                      <TableCell>
-                        <div>
-                          <div className="font-semibold text-sm text-gray-900">{problem.title}</div>
-                          <div className="text-xs text-gray-500">by {problem.creator}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="font-bold">
-                          {problem.reports}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            problem.status === "Urgent"
-                              ? "destructive"
-                              : problem.status === "Flagged"
-                              ? "secondary"
-                              : "outline"
-                          }
-                          pulse={problem.status === "Urgent"}
-                        >
-                          {problem.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Modern Footer Stats */}
-        <Card className="bg-gradient-to-r from-gray-900 to-gray-800 text-white border-0">
-          <CardContent className="p-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
-              <div>
-                <div className="text-3xl font-black mb-2 text-blue-400">
-                  <AnimatedNumber value={98} />%
-                </div>
-                <div className="text-sm text-gray-300">System Uptime</div>
-              </div>
-              <div>
-                <div className="text-3xl font-black mb-2 text-emerald-400">
-                  <AnimatedNumber value={2.4} />s
-                </div>
-                <div className="text-sm text-gray-300">Avg Response Time</div>
-              </div>
-              <div>
-                <div className="text-3xl font-black mb-2 text-purple-400">
-                  <AnimatedNumber value={156} />
-                </div>
-                <div className="text-sm text-gray-300">Active Sessions</div>
-              </div>
-              <div>
-                <div className="text-3xl font-black mb-2 text-orange-400">
-                  <AnimatedNumber value={99.9} />%
-                </div>
-                <div className="text-sm text-gray-300">Data Accuracy</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+       
       </div>
     </div>
   )

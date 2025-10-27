@@ -922,6 +922,7 @@ import {
 import { 
   useGetAllPackagesQuery,
   useGetUnverifiedPackagesQuery,
+  useGetRejectedPackagesQuery,
   useVerifyPackageMutation,
   useRejectPackageMutation,
   useCreatePackageMutation
@@ -1004,7 +1005,7 @@ interface FilterState {
 
 const getStatusStyle = (status: string) => {
   switch (status) {
-    case "VERIFIED":
+    case "APPROVED":
       return "bg-emerald-50 text-emerald-700 border-emerald-200"
     case "PENDING":
       return "bg-amber-50 text-amber-700 border-amber-200"
@@ -1448,7 +1449,7 @@ const PackageManagementTable = ({ packages, onViewPackage, onApprovePackage, onR
       result = result.filter((pkg) => (pkg.total_problems || 0) <= max)
     }
 
-    // Date range filter (assuming packages have created_at field)
+    // Date range filter
     if (filters.dateRange.start) {
       result = result.filter((pkg) => {
         if (!pkg.created_at) return true
@@ -1644,7 +1645,7 @@ const PackageManagementTable = ({ packages, onViewPackage, onApprovePackage, onR
                           </DropdownItem>
                         )}
 
-                        {(pkg.status === "PENDING" || pkg.status === "VERIFIED") && (
+                        {(pkg.status === "PENDING" || pkg.status === "APPROVED") && (
                           <DropdownItem
                             onClick={() => onRejectPackage(pkg.id)}
                             icon={<X className="w-4 h-4" />}
@@ -1717,6 +1718,7 @@ const PackageManagementTable = ({ packages, onViewPackage, onApprovePackage, onR
 export default function PackageManagementPage() {
   const { data: allPackages = [], isLoading: isLoadingAll } = useGetAllPackagesQuery(undefined)
   const { data: unverifiedPackages = [], isLoading: isLoadingUnverified } = useGetUnverifiedPackagesQuery(undefined)
+  const { data: rejectedPackages = [], isLoading: isLoadingRejected } = useGetRejectedPackagesQuery(undefined)
   const [verifyPackage] = useVerifyPackageMutation()
   const [rejectPackage] = useRejectPackageMutation()
   const [createPackage] = useCreatePackageMutation()
@@ -1726,15 +1728,25 @@ export default function PackageManagementPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [toasts, setToasts] = useState<Toast[]>([])
 
+  // FIX: Properly map package statuses from backend data
   const packagesWithStatus = useMemo(() => {
     const unverifiedIds = new Set(unverifiedPackages.map((p: PackageType) => p.id))
+    const rejectedIds = new Set(rejectedPackages.map((p: PackageType) => p.id))
+    
     return allPackages.map((pkg: PackageType) => ({
       ...pkg,
-      status: unverifiedIds.has(pkg.id) ? "PENDING" : "VERIFIED",
+      // Use backend status if available, otherwise infer from unverified/rejected lists
+      status: pkg.status || (
+        rejectedIds.has(pkg.id)
+          ? "REJECTED"
+          : unverifiedIds.has(pkg.id)
+            ? "PENDING"
+            : "APPROVED"
+      ),
     }))
-  }, [allPackages, unverifiedPackages])
+  }, [allPackages, unverifiedPackages, rejectedPackages])
 
-  const isLoading = isLoadingAll || isLoadingUnverified
+  const isLoading = isLoadingAll || isLoadingUnverified || isLoadingRejected
 
   const addToast = (toast: Omit<Toast, 'id'>) => {
     const id = Date.now()
@@ -1765,7 +1777,7 @@ export default function PackageManagementPage() {
           type: "success",
         })
       }
-    } catch {
+    } catch (error) {
       addToast({ title: "Error", description: "Failed to create package", type: "error" })
     }
   }
@@ -1773,8 +1785,12 @@ export default function PackageManagementPage() {
   const handleApprovePackage = async (id: number) => {
     try {
       await verifyPackage({ id, verified: true }).unwrap()
-      addToast({ title: "Package Approved", description: "Package has been approved", type: "success" })
-    } catch {
+      addToast({ 
+        title: "Package Approved", 
+        description: "Package has been approved successfully", 
+        type: "success" 
+      })
+    } catch (error) {
       addToast({ title: "Error", description: "Failed to approve package", type: "error" })
     }
   }
@@ -1782,15 +1798,19 @@ export default function PackageManagementPage() {
   const handleRejectPackage = async (id: number) => {
     try {
       await rejectPackage(id).unwrap()
-      addToast({ title: "Package Rejected", description: "Package has been rejected", type: "error" })
-    } catch {
+      addToast({ 
+        title: "Package Rejected", 
+        description: "Package has been rejected successfully", 
+        type: "success" 
+      })
+    } catch (error) {
       addToast({ title: "Error", description: "Failed to reject package", type: "error" })
     }
   }
 
   const stats = {
     total: packagesWithStatus.length,
-    verified: packagesWithStatus.filter((p: PackageType) => p.status === "VERIFIED").length,
+    verified: packagesWithStatus.filter((p: PackageType) => p.status === "APPROVED").length,
     pending: packagesWithStatus.filter((p: PackageType) => p.status === "PENDING").length,
     rejected: packagesWithStatus.filter((p: PackageType) => p.status === "REJECTED").length,
   }
@@ -1810,10 +1830,6 @@ export default function PackageManagementPage() {
                 Create, manage, and approve problem packages for your platform
               </p>
             </div>
-            <Button onClick={handleCreatePackage} size="lg">
-              <Plus className="w-5 h-5 mr-2" />
-              Create New Package
-            </Button>
           </div>
         </div>
 
@@ -1832,7 +1848,7 @@ export default function PackageManagementPage() {
           <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Verified</p>
+                <p className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Approved</p>
                 <p className="text-3xl font-bold text-emerald-600 mt-2">{stats.verified}</p>
               </div>
               <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">

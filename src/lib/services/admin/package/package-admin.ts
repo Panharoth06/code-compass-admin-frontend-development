@@ -18,6 +18,15 @@ export const packageAdminApi = baseApi.injectEndpoints({
       providesTags: ["Packages"],
     }),
 
+    // NEW: Add endpoint to fetch rejected packages
+    getRejectedPackages: builder.query({
+      query: () => ({
+        url: `packages/rejected`,
+        method: "GET",
+      }),
+      providesTags: ["Packages"],
+    }),
+
     getMyPackages: builder.query({
       query: () => ({
         url: `packages/me`,
@@ -66,6 +75,7 @@ export const packageAdminApi = baseApi.injectEndpoints({
 export const {
   useGetAllPackagesQuery,
   useGetUnverifiedPackagesQuery,
+  useGetRejectedPackagesQuery,
   useGetMyPackagesQuery,
   useCreatePackageMutation,
   useVerifyPackageMutation,

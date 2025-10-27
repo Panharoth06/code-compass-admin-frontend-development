@@ -1056,13 +1056,13 @@ const DropdownMenu = ({ badge, onViewBadge, onEditBadge, onDeleteBadge, onApprov
               <Eye className="w-4 h-4" />
               View Details
             </button>
-            <button
+            {/* <button
               onClick={() => handleAction(() => onEditBadge(badge))}
               className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
             >
               <Edit className="w-4 h-4" />
               Edit Badge
-            </button>
+            </button> */}
 
             {(badge.status === "PENDING" || badge.status === "REJECTED" || badge.status === "Rejected" || badge.status === "Pending") && (
               <>
@@ -1088,13 +1088,13 @@ const DropdownMenu = ({ badge, onViewBadge, onEditBadge, onDeleteBadge, onApprov
             )}
 
             <div className="border-t border-gray-100 my-1"></div>
-            <button
+            {/* <button
               onClick={() => handleAction(() => onDeleteBadge(badge.id))}
               className="w-full px-4 py-2 text-left text-sm text-rose-700 hover:bg-rose-50 flex items-center gap-2 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
               Delete
-            </button>
+            </button> */}
           </div>
         </div>
       )}
@@ -1639,10 +1639,10 @@ export default function BadgeManagementPage() {
                 Create, manage, and approve achievement badges for your platform
               </p>
             </div>
-            <Button onClick={handleCreateBadge} size="lg">
+            {/* <Button onClick={handleCreateBadge} size="lg">
               <Plus className="w-5 h-5 mr-2" />
               Create New Badge
-            </Button>
+            </Button> */}
           </div>
         </div>
 

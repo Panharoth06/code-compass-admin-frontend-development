@@ -59,7 +59,7 @@ export function SearchAndFilters({
           </div>
 
           {/* Status Filter */}
-          <div className="relative">
+          {/* <div className="relative">
             <Filter className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
             <select
               value={statusFilter}
@@ -73,7 +73,7 @@ export function SearchAndFilters({
               <option value="banned">Banned</option>
             </select>
             <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2 top-1/2 transform -translate-y-1/2 pointer-events-none" />
-          </div>
+          </div> */}
 
           {/* Sort */}
           <div className="relative">

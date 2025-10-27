@@ -33,7 +33,7 @@ export function UserTable({
             <TableHead>User</TableHead>
             <TableHead>Role</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Actions</TableHead>
+            {/* <TableHead>Actions</TableHead> */}
           </tr>
         </thead>
         <tbody>
@@ -67,51 +67,7 @@ export function UserTable({
               <TableCell>
                 <Badge variant={getStatusVariant(user.status)}>{user.status}</Badge>
               </TableCell>
-              <TableCell>
-                <DropdownMenu
-                  trigger={
-                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0">
-                      <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                    </button>
-                  }
-                >
-                  <DropdownItem onClick={() => onEdit(user)}>
-                    <Edit className="h-4 w-4" />
-                    Edit User
-                  </DropdownItem>
-                  <DropdownItem onClick={() => onChangeRole(user)}>
-                    <Shield className="h-4 w-4" />
-                    Change Role
-                  </DropdownItem>
-                  <DropdownItem
-                    onClick={() => onSuspend(user)}
-                    className={
-                      user.status === "SUSPENDED"
-                        ? "text-green-600 hover:bg-green-50"
-                        : "text-orange-600 hover:bg-orange-50"
-                    }
-                  >
-                    <UserX className="h-4 w-4" />
-                    {user.status === "SUSPENDED" ? "Unsuspend User" : "Suspend User"}
-                  </DropdownItem>
-                  <DropdownItem
-                    onClick={() => onBan(user)}
-                    className={
-                      user.status === "BANNED" ? "text-green-600 hover:bg-green-50" : "text-red-600 hover:bg-red-50"
-                    }
-                  >
-                    <Ban className="h-4 w-4" />
-                    {user.status === "BANNED" ? "Unban User" : "Ban User"}
-                  </DropdownItem>
-                  <DropdownItem
-                    onClick={() => onDelete(user.id)}
-                    className="text-red-600 hover:bg-red-50 border-t border-gray-100"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Delete User
-                  </DropdownItem>
-                </DropdownMenu>
-              </TableCell>
+             
             </TableRow>
           ))}
         </tbody>

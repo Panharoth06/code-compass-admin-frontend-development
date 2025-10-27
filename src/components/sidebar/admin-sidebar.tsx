@@ -33,7 +33,7 @@ const sidebarItems = [
   { id: "problems", label: "Problem Management", icon: AlertTriangle, href: "/problems" },
   { id: "badges", label: "Badge Management", icon: Award, href: "/badges" },
   { id: "packages", label: "Package Management", icon: Package, href: "/packages" },
-  { id: "notifications", label: "Notifications", icon: Bell, href: "/notifications" },
+  // { id: "notifications", label: "Notifications", icon: Bell, href: "/notifications" },
   { id: "reports", label: "Reports", icon: FileText, href: "/reports" },
 ]
 
