@@ -408,28 +408,21 @@
 //     </div>
 //   )
 // }
-
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
 import {
   Search,
-  MoreHorizontal,
-  Check,
-  X,
-  Eye,
   Flag,
-  FileText,
-  Award,
-  Package,
   User,
   Clock,
-  CheckCircle,
-  XCircle,
   Filter,
   TrendingUp,
   Loader,
   AlertCircle,
+  Ban,
+  Lock,
+  ShieldAlert,
 } from "lucide-react"
 import {
   Card,
@@ -447,13 +440,15 @@ import {
   TableHead,
   TableCell,
   Checkbox,
-  Select,
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
 } from "./ui-components"
-import { useGetCommentReportsQuery, useChangeCommentStatusMutation, CommentReport } from "@/lib/services/admin/reports/commentReportApi"
+import {
+  useGetCommentReportsQuery,
+  useChangeCommentStatusMutation,
+  useBanCommentUserMutation,
+  useAllowCommentUserMutation,
+  useGetCommentDetailQuery,
+  type CommentReport,
+} from "@/lib/services/admin/reports/commentReportApi"
 
 export interface Report extends CommentReport {
   id: string
@@ -463,6 +458,7 @@ export interface Report extends CommentReport {
   priority: string
   description: string
   reporter: string
+  commentOwnerUsername?: string
 }
 
 interface UserReportsProps {
@@ -471,37 +467,96 @@ interface UserReportsProps {
 
 const statusMap = {
   PENDING: "Pending",
-  PUBLIC: "Resolved",
-  HIDE: "Ignored",
+  PUBLIC: "Banned",
+  HIDE: "Pending",
 }
 
-const reverseStatusMap = {
-  Pending: "PENDING",
-  Resolved: "PUBLIC",
-  Ignored: "HIDE",
+function CommentOwnerLoader({
+  commentId,
+  onOwnerLoaded,
+}: {
+  commentId: number
+  onOwnerLoaded: (id: number, username: string, isBanned?: boolean) => void
+}) {
+  const { data, isLoading, error } = useGetCommentDetailQuery(commentId)
+
+  useEffect(() => {
+    if (data?.username) {
+      console.log(`[v0] Loaded comment owner for comment ${commentId}:`, data.username, `Banned:`, data.isBanned)
+      onOwnerLoaded(commentId, data.username, data.isBanned)
+    }
+  }, [data, commentId, onOwnerLoaded])
+
+  useEffect(() => {
+    if (error) {
+      console.error(`[v0] Error loading comment ${commentId}:`, error)
+    }
+  }, [error, commentId])
+
+  return null
 }
 
 export default function UserReports({ onViewReport }: UserReportsProps) {
   const [selectedReports, setSelectedReports] = useState<string[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const [bannedUsers, setBannedUsers] = useState<Set<string>>(new Set())
+  const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null)
+  const [commentOwners, setCommentOwners] = useState<Map<number, string>>(new Map())
 
   // API hooks
-  const { data: commentReports = [], isLoading, error, isError } = useGetCommentReportsQuery()
+  const { data: commentReports = [], isLoading, error, isError, refetch } = useGetCommentReportsQuery()
   const [changeCommentStatus] = useChangeCommentStatusMutation()
+  const [banCommentUser] = useBanCommentUserMutation()
+  const [allowCommentUser] = useAllowCommentUserMutation()
+
+  const handleOwnerLoaded = useCallback((commentId: number, username: string, isBanned?: boolean) => {
+    console.log(`[v0] Setting comment owner for ${commentId}: ${username}, banned: ${isBanned}`)
+    setCommentOwners((prev) => {
+      // Don't update if the value is already set
+      if (prev.get(commentId) === username) {
+        return prev
+      }
+      const newMap = new Map(prev)
+      newMap.set(commentId, username)
+      return newMap
+    })
+    
+    // Update banned users set based on API response
+    if (isBanned) {
+      setBannedUsers(prev => new Set([...prev, username]))
+    }
+  }, [])
+
+  useEffect(() => {
+    if (commentReports.length > 0) {
+      console.log("[v0] Comment reports received:", commentReports)
+      console.log("[v0] Sample report structure:", commentReports[0])
+    }
+  }, [commentReports])
+
+  useEffect(() => {
+    if (commentOwners.size > 0) {
+      console.log("[v0] Comment owners map:", Array.from(commentOwners.entries()))
+    }
+  }, [commentOwners])
 
   // Transform API data to Report format
-  const reports: Report[] = commentReports.map((report, index) => ({
-    ...report,
-    id: `${report.commentId}-${index}`,
-    reportedEntity: `Comment #${report.commentId}`,
-    entityType: "Comment",
-    reportCount: 1,
-    priority: report.status === "PENDING" ? "High" : "Low",
-    description: report.reason,
-    reporter: report.username,
-  }))
+  const reports: Report[] = commentReports.map((report, index) => {
+    const commentOwner = commentOwners.get(report.commentId)
+
+    return {
+      ...report,
+      id: `${report.commentId}-${index}`,
+      reportedEntity: `Comment #${report.commentId}`,
+      entityType: "Comment",
+      reportCount: 1,
+      priority: report.status === "PENDING" ? "High" : "Low",
+      description: report.reason,
+      reporter: report.username, // This is the person who reported
+      commentOwnerUsername: commentOwner, // This is the person who wrote the comment
+    }
+  })
 
   // Filter reports
   const filteredReports = reports.filter((report) => {
@@ -509,7 +564,8 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
     const matchesSearch =
       report.reporter.toLowerCase().includes(searchTerm.toLowerCase()) ||
       report.reportedEntity.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      report.reason.toLowerCase().includes(searchTerm.toLowerCase())
+      report.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (report.commentOwnerUsername?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false)
 
     const matchesStatus = statusFilter === "all" || mappedStatus === statusFilter
 
@@ -532,78 +588,135 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
     }
   }
 
+  const showToast = (text: string, type: "success" | "error") => {
+    setToastMessage({ text, type })
+    setTimeout(() => setToastMessage(null), 3000)
+  }
+
   const handleAction = async (report: Report, action: string) => {
     try {
-      const newStatus = action === "resolve" ? "PUBLIC" : action === "ignore" ? "HIDE" : report.status
-      await changeCommentStatus({
-        id: report.commentId,
-        status: newStatus as "PENDING" | "PUBLIC" | "HIDE",
-      }).unwrap()
-      setOpenDropdown(null)
+      const commentOwner = report.commentOwnerUsername
+
+      if (!commentOwner && (action === "ban" || action === "allow")) {
+        showToast("Comment owner information is still loading. Please wait...", "error")
+        return
+      }
+
+      if (action === "ban" && commentOwner) {
+        console.log(`[v0] Banning comment owner: ${commentOwner}`)
+        
+        // Check if already banned
+        if (bannedUsers.has(commentOwner)) {
+          showToast(`User "${commentOwner}" is already banned`, "error")
+          return
+        }
+        
+        await banCommentUser({ username: commentOwner }).unwrap()
+        setBannedUsers(new Set([...bannedUsers, commentOwner]))
+        showToast(`User "${commentOwner}" has been banned from commenting`, "success")
+        
+        // Refetch to get updated data
+        refetch()
+      } else if (action === "allow" && commentOwner) {
+        console.log(`[v0] Allowing comment owner: ${commentOwner}`)
+        await allowCommentUser({ username: commentOwner }).unwrap()
+        setBannedUsers(new Set([...bannedUsers].filter((u) => u !== commentOwner)))
+        showToast(`User "${commentOwner}" can now comment again`, "success")
+        
+        // Refetch to get updated data
+        refetch()
+      } else {
+        const newStatus = action === "resolve" ? "PUBLIC" : action === "ignore" ? "HIDE" : report.status
+        await changeCommentStatus({
+          id: report.commentId,
+          status: newStatus as "PENDING" | "PUBLIC" | "HIDE",
+        }).unwrap()
+        showToast(`Report has been ${action === "resolve" ? "resolved" : "ignored"}`, "success")
+      }
     } catch (err) {
-      console.error("Failed to update report status:", err)
+      console.error("[v0] Failed to perform action:", err)
+      // More detailed error logging
+      if (err && typeof err === 'object') {
+        console.error("[v0] Error details:", JSON.stringify(err, null, 2))
+        
+        // Handle specific error cases
+        if ('data' in err && err.data && typeof err.data === 'object' && 'details' in err.data) {
+          const details = (err.data as any).details
+          if (details === "This user has already banned or suspended") {
+            // Update UI to reflect banned status
+            if (report.commentOwnerUsername) {
+              setBannedUsers(prev => new Set([...prev, report.commentOwnerUsername!]))
+            }
+            showToast(`User is already banned`, "error")
+            return
+          }
+        }
+      }
+      
+      const errorMessage = err && typeof err === 'object' && 'data' in err && err.data && typeof err.data === 'object' && 'details' in err.data
+        ? `Failed: ${(err.data as any).details}`
+        : "Failed to perform action. Please try again."
+      showToast(errorMessage, "error")
     }
   }
 
   const handleBulkResolve = async () => {
     try {
-      const selectedReportIds = filteredReports
-        .filter((r) => selectedReports.includes(r.id))
-        .map((r) => r.commentId)
+      const selectedReportIds = filteredReports.filter((r) => selectedReports.includes(r.id)).map((r) => r.commentId)
 
       await Promise.all(
         selectedReportIds.map((id) =>
           changeCommentStatus({
             id,
             status: "PUBLIC",
-          }).unwrap()
-        )
+          }).unwrap(),
+        ),
       )
       setSelectedReports([])
+      showToast("Reports have been resolved", "success")
     } catch (err) {
-      console.error("Failed to bulk resolve reports:", err)
+      console.error("[v0] Failed to bulk resolve reports:", err)
+      showToast("Failed to bulk resolve reports", "error")
     }
   }
 
   const handleBulkIgnore = async () => {
     try {
-      const selectedReportIds = filteredReports
-        .filter((r) => selectedReports.includes(r.id))
-        .map((r) => r.commentId)
+      const selectedReportIds = filteredReports.filter((r) => selectedReports.includes(r.id)).map((r) => r.commentId)
 
       await Promise.all(
         selectedReportIds.map((id) =>
           changeCommentStatus({
             id,
             status: "HIDE",
-          }).unwrap()
-        )
+          }).unwrap(),
+        ),
       )
       setSelectedReports([])
+      showToast("Reports have been ignored", "success")
     } catch (err) {
-      console.error("Failed to bulk ignore reports:", err)
+      console.error("[v0] Failed to bulk ignore reports:", err)
+      showToast("Failed to bulk ignore reports", "error")
     }
   }
 
   const getStatusBadgeVariant = (status: string): "default" | "destructive" | "secondary" | "outline" => {
     switch (status) {
-      case "Resolved":
-        return "default"
+      case "Banned":
+        return "destructive"
       case "Pending":
         return "secondary"
-      case "Ignored":
-        return "outline"
       default:
         return "outline"
     }
   }
 
-  const getPriorityBadgeVariant = (priority: string): "default" | "destructive" | "warning" | "secondary" | "outline" => {
+  const getPriorityBadgeVariant = (priority: string): "default" | "destructive" | "secondary" | "outline" => {
     switch (priority) {
       case "Critical":
         return "destructive"
       case "High":
-        return "warning"
+        return "destructive"
       case "Medium":
         return "secondary"
       case "Low":
@@ -615,9 +728,8 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
 
   const reportStats = {
     total: reports.length,
-    pending: reports.filter((r) => r.status === "PENDING").length,
-    resolved: reports.filter((r) => r.status === "PUBLIC").length,
-    ignored: reports.filter((r) => r.status === "HIDE").length,
+    pending: reports.filter((r) => r.status === "PENDING" || r.status === "HIDE").length,
+    banned: reports.filter((r) => r.status === "PUBLIC").length,
   }
 
   if (isLoading) {
@@ -649,8 +761,23 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
 
   return (
     <div className="space-y-6">
+      {Array.from(new Set(commentReports.map((r) => r.commentId))).map((commentId) => (
+        <CommentOwnerLoader key={commentId} commentId={commentId} onOwnerLoaded={handleOwnerLoaded} />
+      ))}
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div
+          className={`fixed top-4 right-4 px-4 py-3 rounded-lg text-white text-sm font-medium z-50 shadow-lg ${
+            toastMessage.type === "success" ? "bg-green-500" : "bg-red-500"
+          }`}
+        >
+          {toastMessage.text}
+        </div>
+      )}
+
       {/* Report Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-medium text-blue-900">Total Reports</CardTitle>
@@ -680,29 +807,16 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200">
+        <Card className="bg-gradient-to-br from-red-50 to-red-100 border-red-200">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-sm font-medium text-emerald-900">Resolved</CardTitle>
-            <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
-              <CheckCircle className="h-5 w-5 text-white" />
+            <CardTitle className="text-sm font-medium text-red-900">Banned</CardTitle>
+            <div className="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center">
+              <ShieldAlert className="h-5 w-5 text-white" />
             </div>
           </CardHeader>
           <CardContent className="pt-0">
-            <div className="text-3xl font-bold text-emerald-900">{reportStats.resolved}</div>
-            <div className="text-sm text-emerald-700 mt-2">Successfully handled</div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-gray-50 to-gray-100 border-gray-200">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-sm font-medium text-gray-900">Ignored</CardTitle>
-            <div className="w-10 h-10 bg-gray-500 rounded-xl flex items-center justify-center">
-              <XCircle className="h-5 w-5 text-white" />
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="text-3xl font-bold text-gray-900">{reportStats.ignored}</div>
-            <div className="text-sm text-gray-700 mt-2">No action needed</div>
+            <div className="text-3xl font-bold text-red-900">{reportStats.banned}</div>
+            <div className="text-sm text-red-700 mt-2">Users banned</div>
           </CardContent>
         </Card>
       </div>
@@ -720,49 +834,16 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
             <div className="relative">
               <Search className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Search reports..."
+                placeholder="Search by reporter, comment owner, or reason..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <option value="all">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Resolved">Resolved</option>
-              <option value="Ignored">Ignored</option>
-            </Select>
+           
           </div>
         </CardContent>
       </Card>
-
-      {/* Bulk Actions */}
-      {selectedReports.length > 0 && (
-        <Card className="border-blue-200 bg-blue-50">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
-                  <Check className="w-4 h-4 text-white" />
-                </div>
-                <span className="text-sm font-medium text-blue-900">
-                  {selectedReports.length} report{selectedReports.length > 1 ? "s" : ""} selected
-                </span>
-              </div>
-              <div className="flex gap-3">
-                <Button variant="success" size="sm" onClick={handleBulkResolve}>
-                  <Check className="w-4 h-4 mr-2" />
-                  Resolve Selected
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleBulkIgnore}>
-                  <X className="w-4 h-4 mr-2" />
-                  Ignore Selected
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Reports Table */}
       <Card>
@@ -770,10 +851,10 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-xl">Comment Reports ({filteredReports.length})</CardTitle>
-              <CardDescription>Manage user-submitted reports and complaints</CardDescription>
+              <CardDescription>Manage user-submitted reports and take action on violating comments</CardDescription>
             </div>
             <Badge variant="secondary" className="text-sm">
-              {filteredReports.filter((r) => r.status === "PENDING").length} pending review
+              {filteredReports.filter((r) => r.status === "PENDING" || r.status === "HIDE").length} pending review
             </Badge>
           </div>
         </CardHeader>
@@ -787,27 +868,25 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">
-                    <Checkbox
-                      checked={selectedReports.length === filteredReports.length && filteredReports.length > 0}
-                      onCheckedChange={handleSelectAll}
-                    />
-                  </TableHead>
+                  <TableHead>Select</TableHead>
                   <TableHead>Report Details</TableHead>
-                  <TableHead>Reporter</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>Reported By / Comment Owner</TableHead>
+                  {/* <TableHead>Priority</TableHead> */}
+                  {/* <TableHead>Status</TableHead> */}
+                  {/* <TableHead>Date</TableHead> */}
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredReports.map((report) => (
-                  <TableRow key={report.id}>
+                  <TableRow
+                    key={report.id}
+                    className={bannedUsers.has(report.commentOwnerUsername || "") ? "bg-red-50" : ""}
+                  >
                     <TableCell>
                       <Checkbox
                         checked={selectedReports.includes(report.id)}
-                        onCheckedChange={(checked) => handleSelectReport(report.id, checked)}
+                        onCheckedChange={(checked) => handleSelectReport(report.id, checked as boolean)}
                       />
                     </TableCell>
                     <TableCell>
@@ -818,61 +897,96 @@ export default function UserReports({ onViewReport }: UserReportsProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
-                          <User className="w-4 h-4 text-gray-600" />
+                      <div className="space-y-3 text-sm">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <Flag className="w-3 h-3 text-blue-600" />
+                          </div>
+                          <div>
+                            <div className="text-xs text-gray-500">Reporter</div>
+                            <span className="font-medium text-blue-900">{report.reporter}</span>
+                          </div>
                         </div>
-                        <span className="font-medium text-gray-900">{report.reporter}</span>
+                        <div className="flex items-center gap-2">
+                          <div
+                            className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
+                              bannedUsers.has(report.commentOwnerUsername || "") ? "bg-red-200" : "bg-orange-100"
+                            }`}
+                          >
+                            {bannedUsers.has(report.commentOwnerUsername || "") ? (
+                              <ShieldAlert className="w-3 h-3 text-red-700" />
+                            ) : (
+                              <User className="w-3 h-3 text-orange-600" />
+                            )}
+                          </div>
+                          <div>
+                            <div className="text-xs text-gray-500">Comment Owner</div>
+                            <div className="flex items-center gap-2">
+                              {report.commentOwnerUsername ? (
+                                <>
+                                  <span
+                                    className={`font-medium ${
+                                      bannedUsers.has(report.commentOwnerUsername) ? "text-red-900" : "text-orange-900"
+                                    }`}
+                                  >
+                                    {report.commentOwnerUsername}
+                                  </span>
+                                  {bannedUsers.has(report.commentOwnerUsername) && (
+                                    <Badge variant="destructive" className="text-xs py-0 px-1.5 h-5">
+                                      <Ban className="w-3 h-3 mr-1" /> Banned
+                                    </Badge>
+                                  )}
+                                </>
+                              ) : (
+                                <span className="text-xs text-gray-400 italic flex items-center gap-1">
+                                  <Loader className="w-3 h-3 animate-spin" />
+                                  Loading...
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    {/* <TableCell>
                       <Badge variant={getPriorityBadgeVariant(report.priority)} className="font-medium">
                         {report.priority}
                       </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={getStatusBadgeVariant(statusMap[report.status as keyof typeof statusMap])} className="font-medium">
+                    </TableCell> */}
+                    {/* <TableCell>
+                      <Badge
+                        variant={getStatusBadgeVariant(statusMap[report.status as keyof typeof statusMap])}
+                        className="font-medium"
+                      >
                         {statusMap[report.status as keyof typeof statusMap]}
                       </Badge>
-                    </TableCell>
-                    <TableCell>
+                    </TableCell> */}
+                    {/* <TableCell>
                       <div className="text-sm text-gray-600">{report.createAt}</div>
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          onClick={() => setOpenDropdown(openDropdown === report.id ? null : report.id)}
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          isOpen={openDropdown === report.id}
-                          onClose={() => setOpenDropdown(null)}
-                        >
-                          {onViewReport && (
-                            <DropdownMenuItem
-                              onClick={() => onViewReport(report)}
-                              icon={<Eye className="h-4 w-4" />}
-                            >
-                              View Details
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() => handleAction(report, "resolve")}
-                            variant="success"
-                            icon={<Check className="h-4 w-4" />}
+                      {report.commentOwnerUsername ? (
+                        bannedUsers.has(report.commentOwnerUsername) ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleAction(report, "allow")}
+                            className="text-green-600 border-green-300 hover:bg-green-50 hover:text-green-700"
                           >
-                            Resolve Report
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => handleAction(report, "ignore")}
-                            variant="destructive"
-                            icon={<X className="h-4 w-4" />}
-                          >
-                            Ignore Report
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                            <Lock className="h-4 w-4 mr-2" />
+                            Allow
+                          </Button>
+                        ) : (
+                          <Button variant="destructive" size="sm" onClick={() => handleAction(report, "ban")}>
+                            <Ban className="h-4 w-4 mr-2" />
+                            Ban
+                          </Button>
+                        )
+                      ) : (
+                        <Button variant="ghost" size="sm" disabled>
+                          <Loader className="h-4 w-4 animate-spin" />
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
